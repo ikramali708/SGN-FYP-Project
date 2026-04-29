@@ -1,1 +1,21 @@
-.vs/ 
+# .NET
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+
+# temp
+.tmp-run-output/
+
+# frontend
+node_modules/
+
+# env
+.env
+
+# logs
+*.log
+
+# VS
+.vs/
