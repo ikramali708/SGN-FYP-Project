@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="backend/SGN/SGN.csproj" />
+  <Project Path="backend/SGN.Core/SGN.Core.csproj" />
+  <Project Path="backend/SGN.Data/SGN.Data.csproj" />
+  <Project Path="backend/SGN.Domain/SGN.Domain.csproj" />
+  <Project Path="backend/SGN.IOC/SGN.IOC.csproj" />
+</Solution>
