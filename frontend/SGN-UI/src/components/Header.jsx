@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 
-export default function Header({ onMenu, role }) {
+export default function Header({ onMenu, role, nurseryName }) {
   const navigate = useNavigate();
   const { logout } = useAuth();
 
@@ -10,7 +10,11 @@ export default function Header({ onMenu, role }) {
     navigate('/login', { replace: true });
   }
 
-  const heading = role === 'NurseryOwner' ? 'Nursery Portal' : 'Administration';
+  const trimmedNursery = typeof nurseryName === 'string' ? nurseryName.trim() : '';
+  const heading =
+    role === 'NurseryOwner'
+      ? trimmedNursery || 'Nursery Portal'
+      : 'Administration';
   const subtitle =
     role === 'NurseryOwner'
       ? 'Manage plants, inventory, and customer orders'
@@ -51,7 +55,7 @@ export default function Header({ onMenu, role }) {
       <button
         type="button"
         onClick={handleLogout}
-        className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white shadow transition hover:bg-primary-light sm:px-4"
+        className="rounded-lg bg-red-500 px-3 py-2 text-sm font-semibold text-white shadow transition hover:bg-red-600 sm:px-4"
       >
         Logout
       </button>

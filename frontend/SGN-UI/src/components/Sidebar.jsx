@@ -9,12 +9,17 @@ const linksByRole = {
     { to: '/admin/orders', label: 'Orders' },
     { to: '/admin/categories', label: 'Categories' },
     { to: '/admin/support', label: 'Support' },
+    { to: '/admin/account-settings', label: 'Account Settings' },
+
+
   ],
   NurseryOwner: [
     { to: '/nursery/dashboard', label: 'Dashboard' },
     { to: '/nursery/plants', label: 'Plants' },
     { to: '/nursery/inventory', label: 'Inventory' },
     { to: '/nursery/orders', label: 'Orders' },
+    { to: '/nursery/disease-detection', label: 'Disease Detection' },
+    { to: '/nursery/support', label: 'Support' },
     { to: '/nursery/profile', label: 'Profile' },
   ],
 };

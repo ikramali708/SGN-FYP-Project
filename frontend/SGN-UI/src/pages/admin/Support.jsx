@@ -18,6 +18,10 @@ function statusBadge(status) {
   return 'bg-slate-100 text-slate-800 border-slate-300';
 }
 
+function isAdminBubble(role) {
+  return String(role || '').toLowerCase() === 'admin';
+}
+
 export default function AdminSupport() {
   const { id: routeId } = useParams();
   const navigate = useNavigate();
@@ -78,6 +82,8 @@ export default function AdminSupport() {
 
   const thread = useMemo(() => {
     if (!detail) return [];
+    const ticketType = pick(detail, 'ticketType', 'TicketType');
+    const isAdminToNursery = ticketType === 'AdminToNurseryOwner';
     const initialMessage = pick(detail, 'message', 'Message');
     const createdAt = pick(detail, 'createdAt', 'CreatedAt');
     const replies = Array.isArray(detail.replies)
@@ -88,10 +94,10 @@ export default function AdminSupport() {
     return [
       {
         id: 'initial',
-        role: 'Customer',
+        role: isAdminToNursery ? 'Admin' : 'Customer',
         message: initialMessage,
         createdAt,
-        label: 'Customer (initial)',
+        label: isAdminToNursery ? 'Admin (initial)' : 'Customer (initial)',
       },
       ...replies.map((r) => ({
         id: pick(r, 'id', 'Id'),
@@ -163,11 +169,32 @@ export default function AdminSupport() {
               <p className="text-lg font-semibold text-slate-900">
                 {pick(detail, 'subject', 'Subject')}
               </p>
-              <p className="text-sm text-slate-600">
-                <span className="font-medium text-slate-800">Customer:</span>{' '}
-                {pick(detail, 'customerName', 'CustomerName') || '—'} (
-                {pick(detail, 'customerEmail', 'CustomerEmail') || '—'})
-              </p>
+              {pick(detail, 'ticketType', 'TicketType') ===
+              'AdminToNurseryOwner' ? (
+                <>
+                  <p className="text-sm text-slate-600">
+                    <span className="font-medium text-slate-800">
+                      Nursery:
+                    </span>{' '}
+                    {pick(detail, 'customerName', 'CustomerName') || '—'} (
+                    {pick(detail, 'customerEmail', 'CustomerEmail') || '—'})
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    <span className="font-medium text-slate-800">Admin:</span>{' '}
+                    {pick(detail, 'senderAdminName', 'SenderAdminName') || '—'}{' '}
+                    (
+                    {pick(detail, 'senderAdminEmail', 'SenderAdminEmail') ||
+                      '—'}
+                    )
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-slate-600">
+                  <span className="font-medium text-slate-800">Customer:</span>{' '}
+                  {pick(detail, 'customerName', 'CustomerName') || '—'} (
+                  {pick(detail, 'customerEmail', 'CustomerEmail') || '—'})
+                </p>
+              )}
               <p className="text-sm text-slate-600">
                 <span className="font-medium text-slate-800">User ID:</span>{' '}
                 {pick(detail, 'userId', 'UserId')}
@@ -212,22 +239,22 @@ export default function AdminSupport() {
               </h2>
               <div className="flex max-h-[min(50vh,480px)] flex-col gap-3 overflow-y-auto pr-1">
                 {thread.map((m) => {
-                  const isAdmin = String(m.role).toLowerCase() === 'admin';
+                  const alignAdmin = isAdminBubble(m.role);
                   return (
                     <div
                       key={m.id}
-                      className={`flex ${isAdmin ? 'justify-end' : 'justify-start'}`}
+                      className={`flex ${alignAdmin ? 'justify-end' : 'justify-start'}`}
                     >
                       <div
                         className={[
                           'max-w-[88%] rounded-2xl border px-4 py-3 text-sm shadow-sm sm:max-w-[75%]',
-                          isAdmin
+                          alignAdmin
                             ? 'border-primary/30 bg-primary text-white'
                             : 'border-slate-200 bg-slate-50 text-slate-900',
                         ].join(' ')}
                       >
                         <p
-                          className={`text-xs font-semibold ${isAdmin ? 'text-secondary' : 'text-slate-500'}`}
+                          className={`text-xs font-semibold ${alignAdmin ? 'text-secondary' : 'text-slate-500'}`}
                         >
                           {m.label}
                           {m.createdAt
@@ -306,7 +333,7 @@ export default function AdminSupport() {
               <tr>
                 <th className="px-4 py-3">ID</th>
                 <th className="px-4 py-3">Subject</th>
-                <th className="px-4 py-3">Customer</th>
+                <th className="px-4 py-3">Customer / nursery</th>
                 <th className="px-4 py-3">Order</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Created</th>

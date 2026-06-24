@@ -6,12 +6,24 @@ import {
   loginUrlWithRedirect,
 } from '../../utils/postLoginRedirect.js';
 import { useCart } from '../../contexts/CartContext.jsx';
-import { ShoppingCart } from 'lucide-react';
+import { Microscope, ShoppingCart } from 'lucide-react';
 import logoUrl from '../../assets/Logo.png';
+
+const PLANT_DISEASE_PATH = '/customer/account/plant-disease';
 
 function IconCart({ className }) {
   return (
     <ShoppingCart
+      className={`${className ?? ''} transition-transform duration-200 ease-out group-hover:scale-110 group-hover:text-brand`.trim()}
+      strokeWidth={2}
+      aria-hidden
+    />
+  );
+}
+
+function IconDiseaseDetector({ className }) {
+  return (
+    <Microscope
       className={`${className ?? ''} transition-transform duration-200 ease-out group-hover:scale-110 group-hover:text-brand`.trim()}
       strokeWidth={2}
       aria-hidden
@@ -79,6 +91,14 @@ export default function CustomerShopHeader({ variant = 'public' }) {
     navigate(loginUrlWithRedirect(location.pathname, location.search));
   }
 
+  function handleDiseaseDetectorClick() {
+    if (loggedInCustomer) {
+      navigate(PLANT_DISEASE_PATH);
+      return;
+    }
+    navigate(loginUrlWithRedirect(PLANT_DISEASE_PATH, ''));
+  }
+
   function handleSearch(e) {
     e.preventDefault();
     const q = search.trim();
@@ -117,6 +137,15 @@ export default function CustomerShopHeader({ variant = 'public' }) {
                     {cartCount > 99 ? '99+' : cartCount}
                   </span>
                 )}
+              </button>
+              <button
+                type="button"
+                onClick={handleDiseaseDetectorClick}
+                title="Detect Plant Disease"
+                className="group relative flex h-11 w-11 items-center justify-center rounded-full text-slate-700 ring-1 ring-brand/25 transition-all duration-300 ease-out hover:bg-brand-surface hover:ring-brand/45"
+                aria-label="Disease Detector"
+              >
+                <IconDiseaseDetector className="h-6 w-6 shrink-0" />
               </button>
               <button
                 type="button"
@@ -167,6 +196,15 @@ export default function CustomerShopHeader({ variant = 'public' }) {
                   {cartCount > 99 ? '99+' : cartCount}
                 </span>
               )}
+            </button>
+            <button
+              type="button"
+              onClick={handleDiseaseDetectorClick}
+              title="Detect Plant Disease"
+              className="group relative flex h-11 w-11 items-center justify-center rounded-full text-slate-700 ring-1 ring-brand/25 transition-all duration-300 ease-out hover:bg-brand-surface hover:ring-brand/45"
+              aria-label="Disease Detector"
+            >
+              <IconDiseaseDetector className="h-6 w-6 shrink-0" />
             </button>
             <button
               type="button"

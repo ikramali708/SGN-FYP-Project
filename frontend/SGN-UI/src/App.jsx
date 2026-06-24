@@ -10,11 +10,15 @@ import Orders from './pages/admin/Orders.jsx';
 import Categories from './pages/admin/Categories.jsx';
 import Reports from './pages/Reports.jsx';
 import AdminSupport from './pages/admin/Support.jsx';
+import AdminAccountSettings from './pages/admin/AdminAccountSettings.jsx';
 import NurseryDashboard from './pages/nursery/Dashboard.jsx';
 import NurseryPlants from './pages/nursery/Plants.jsx';
 import NurseryInventory from './pages/nursery/Inventory.jsx';
 import NurseryOrders from './pages/nursery/Orders.jsx';
 import NurseryProfile from './pages/nursery/Profile.jsx';
+import NurserySupport from './pages/nursery/Support.jsx';
+import NurserySupportDetail from './pages/nursery/SupportDetail.jsx';
+import NurseryPlantDiseaseDetector from './pages/nursery/PlantDiseaseDetector.jsx';
 import CustomerShopRoot from './layouts/CustomerShopRoot.jsx';
 import CustomerPublicLayout from './layouts/CustomerPublicLayout.jsx';
 import CustomerAccountLayout from './layouts/CustomerAccountLayout.jsx';
@@ -29,6 +33,7 @@ import CustomerProfile from './pages/customer/Profile.jsx';
 import CustomerSupport from './pages/customer/Support.jsx';
 import CustomerSupportDetail from './pages/customer/SupportDetail.jsx';
 import PlantDiseaseDetector from './pages/customer/PlantDiseaseDetector.jsx';
+import { ShopToastProvider } from './contexts/ShopToastContext.jsx';
 import { useAuth } from './auth/AuthContext.jsx';
 import { isTokenExpired, normalizeRole } from './auth/token.js';
 
@@ -83,9 +88,11 @@ export default function App() {
       <Route
         path="/admin"
         element={
-          <ProtectedRoute allowedRoles={['Admin']}>
-            <AdminLayout role="Admin" />
-          </ProtectedRoute>
+          <ShopToastProvider>
+            <ProtectedRoute allowedRoles={['Admin']}>
+              <AdminLayout role="Admin" />
+            </ProtectedRoute>
+          </ShopToastProvider>
         }
       >
         <Route index element={<Navigate to="dashboard" replace />} />
@@ -98,13 +105,16 @@ export default function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="support/:id" element={<AdminSupport />} />
         <Route path="support" element={<AdminSupport />} />
+        <Route path="account-settings" element={<AdminAccountSettings />} />
       </Route>
       <Route
         path="/nursery"
         element={
-          <ProtectedRoute allowedRoles={['NurseryOwner']}>
-            <AdminLayout role="NurseryOwner" />
-          </ProtectedRoute>
+          <ShopToastProvider>
+            <ProtectedRoute allowedRoles={['NurseryOwner']}>
+              <AdminLayout role="NurseryOwner" />
+            </ProtectedRoute>
+          </ShopToastProvider>
         }
       >
         <Route index element={<Navigate to="dashboard" replace />} />
@@ -113,6 +123,12 @@ export default function App() {
         <Route path="inventory" element={<NurseryInventory />} />
         <Route path="orders" element={<NurseryOrders />} />
         <Route path="profile" element={<NurseryProfile />} />
+        <Route
+          path="disease-detection"
+          element={<NurseryPlantDiseaseDetector />}
+        />
+        <Route path="support" element={<NurserySupport />} />
+        <Route path="support/:id" element={<NurserySupportDetail />} />
       </Route>
       <Route
         path="/customer/orders"

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/axios.js';
 import Spinner from '../components/Spinner.jsx';
@@ -16,6 +16,12 @@ export default function CustomerSignup() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsVisible(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   function updateField(key, value) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -60,7 +66,11 @@ export default function CustomerSignup() {
         style={{ backgroundColor: 'rgba(0,0,0,0.3)' }}
         aria-hidden
       />
-      <div className="relative z-10 w-full max-w-md rounded-2xl border-2 border-primary/35 bg-white p-8 shadow-lg">
+      <div
+        className={`relative z-10 w-full max-w-md rounded-2xl border-2 border-primary/35 bg-white p-8 shadow-lg transform-gpu transition-all duration-700 ease-out ${
+          isVisible ? 'translate-y-0 opacity-100' : '-translate-y-10 opacity-0'
+        }`}
+      >
         <div className="flex justify-center">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Link to="/customer-dashboard" aria-label="Go to customer dashboard">

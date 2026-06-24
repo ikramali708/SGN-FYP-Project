@@ -9,6 +9,11 @@ public interface ISupportService
     Task<(bool Success, int StatusCode, object Response)> GetMyTicketByIdAsync(int userId, int ticketId);
     Task<(bool Success, int StatusCode, object Response)> ReplyAsCustomerAsync(int userId, int ticketId, ReplyDto dto);
 
+    Task<(bool Success, int StatusCode, object Response)> CreateAdminToNurseryTicketAsync(int adminUserId, AdminCreateNurserySupportTicketDto dto);
+    Task<(bool Success, int StatusCode, object Response)> GetNurserySupportTicketsAsync(int nurseryId);
+    Task<(bool Success, int StatusCode, object Response)> GetNurseryTicketByIdAsync(int nurseryId, int ticketId);
+    Task<(bool Success, int StatusCode, object Response)> ReplyAsNurseryOwnerAsync(int nurseryId, int ticketId, ReplyDto dto);
+
     Task<(bool Success, int StatusCode, object Response)> GetAllTicketsForAdminAsync(string? statusFilter);
     Task<(bool Success, int StatusCode, object Response)> UpdateTicketStatusForAdminAsync(int ticketId, UpdateTicketStatusDto dto);
     Task<(bool Success, int StatusCode, object Response)> ReplyAsAdminAsync(int ticketId, ReplyDto dto);

@@ -11,7 +11,7 @@ namespace SGN.IOC
     {
         public static void AddRepositories(this IServiceCollection services)
         {
-            // Yahan sab repositories ko add karo
+            // All repostories are registered
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<INurseryRepository, NurseryRepository>();
             services.AddScoped<ICategoryRepository, CategoryRepository>();

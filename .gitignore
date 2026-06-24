@@ -19,3 +19,20 @@ node_modules/
 
 # VS
 .vs/
+
+
+# Python venv
+ml-service/venv/
+
+# Python cache
+**/__pycache__/
+*.pyc
+
+# ML Model
+ml-service/*.h5
+
+# Uploads
+backend/SGN/wwwroot/uploads/
+
+# VS Code
+.vscode/

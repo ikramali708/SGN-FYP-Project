@@ -34,13 +34,21 @@ public class NurseryProfileController : ControllerBase
         if (nursery == null)
             return NotFound("Nursery not found.");
 
+        _logger.LogInformation(
+            "Nursery profile fetched. NurseryId: {NurseryId}, Phone: {Phone}, Address: {Address}",
+            nursery.NurseryId,
+            nursery.Phone,
+            nursery.Address
+        );
+
         return Ok(new
         {
             nursery.NurseryId,
             nursery.NurseryName,
             nursery.OwnerName,
             nursery.Email,
-            nursery.Phone,
+            phoneNumber = nursery.Phone,
+            Phone = nursery.Phone,
             nursery.Address,
             nursery.City,
             nursery.ApprovalStatus,
@@ -59,15 +67,39 @@ public class NurseryProfileController : ControllerBase
         if (nursery == null)
             return NotFound("Nursery not found.");
 
+        _logger.LogInformation(
+            "Nursery profile update request. NurseryId: {NurseryId}, IncomingEmail: {Email}, IncomingPhone: {PhoneNumber}, IncomingAddress: {Address}",
+            nurseryId,
+            dto.Email,
+            dto.PhoneNumber,
+            dto.Address
+        );
+
         var existingByEmail = await _nurseryRepo.GetByEmailAsync(dto.Email);
         if (existingByEmail != null && existingByEmail.NurseryId != nurseryId)
             return BadRequest("Email is already in use by another nursery.");
 
+        _logger.LogInformation(
+            "Nursery profile before update. NurseryId: {NurseryId}, Phone: {Phone}, Address: {Address}",
+            nurseryId,
+            nursery.Phone,
+            nursery.Address
+        );
+
         nursery.NurseryName = dto.NurseryName;
         nursery.OwnerName = dto.OwnerName;
         nursery.Email = dto.Email;
+        nursery.Phone = string.IsNullOrWhiteSpace(dto.PhoneNumber) ? string.Empty : dto.PhoneNumber.Trim();
+        nursery.Address = string.IsNullOrWhiteSpace(dto.Address) ? string.Empty : dto.Address.Trim();
 
         await _nurseryRepo.UpdateAsync(nursery);
+
+        _logger.LogInformation(
+            "Nursery profile after update saved. NurseryId: {NurseryId}, Phone: {Phone}, Address: {Address}",
+            nurseryId,
+            nursery.Phone,
+            nursery.Address
+        );
 
         return Ok(new
         {

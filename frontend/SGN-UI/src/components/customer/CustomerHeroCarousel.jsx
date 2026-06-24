@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import carousel1 from '../../assets/images/carousel1.jpg';
-import carousel2 from '../../assets/images/carousel2.jpg';
-import carousel3 from '../../assets/images/carousel3.jpg';
 
-const SLIDES = [carousel1, carousel2, carousel3];
+import Slide1 from '../../assets/images/Slide1.png'
+import Slide3 from '../../assets/images/Slide3.png'
+import Slide2 from '../../assets/images/Slide2.png'
+import Slide5 from '../../assets/images/Slide5.png'
+
+
+
+const SLIDES = [Slide1,Slide2,Slide3,Slide5];
 
 export default function CustomerHeroCarousel() {
   const maxStart = Math.max(0, SLIDES.length - 2);
@@ -27,7 +31,7 @@ export default function CustomerHeroCarousel() {
   const right = SLIDES[pairStart + 1];
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-slate-900 to-slate-800">
+    <section className="relative overflow-hidden bg-white">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <div
           key={pairStart}
@@ -37,14 +41,13 @@ export default function CustomerHeroCarousel() {
           {[left, right].map((src, i) => (
             <div
               key={`${pairStart}-${i}`}
-              className="relative h-[260px] w-full overflow-hidden rounded-shop bg-slate-800 shadow-shop ring-1 ring-white/10 sm:h-[300px] md:h-[360px] lg:h-[400px]"
+              className="relative h-[260px] w-full overflow-hidden rounded-shop bg-white shadow-shop ring-1 ring-slate-200/80 sm:h-[300px] md:h-[360px] lg:h-[400px]"
             >
               <img
                 src={src}
                 alt=""
                 className="h-full w-full object-cover transition-all duration-500 ease-out"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
             </div>
           ))}
         </div>
@@ -52,7 +55,7 @@ export default function CustomerHeroCarousel() {
           <button
             type="button"
             onClick={goPrev}
-            className="rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition-all duration-300 ease-out hover:bg-white/20"
+            className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 ease-out hover:bg-slate-50"
             aria-label="Previous slide"
           >
             ‹
@@ -66,7 +69,7 @@ export default function CustomerHeroCarousel() {
                 onClick={() => setPairStart(i)}
                 className={[
                   'h-2 rounded-full transition-all duration-300 ease-out',
-                  i === pairStart ? 'w-8 bg-brand-light' : 'w-2 bg-white/40',
+                  i === pairStart ? 'w-8 bg-brand-light' : 'w-2 bg-slate-300',
                 ].join(' ')}
               />
             ))}
@@ -74,7 +77,7 @@ export default function CustomerHeroCarousel() {
           <button
             type="button"
             onClick={goNext}
-            className="rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition-all duration-300 ease-out hover:bg-white/20"
+            className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 ease-out hover:bg-slate-50"
             aria-label="Next slide"
           >
             ›

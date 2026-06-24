@@ -43,7 +43,7 @@ namespace SGN_Backend.Controllers
             _context.Users.Add(new User
             {
                 Name = "Administrator",
-                Email = "admin@gmail.com",
+                Email = "ikramali3752@gmail.com",
                 Password = BCrypt.Net.BCrypt.HashPassword("123456"),
                 Phone = string.Empty,
                 Role = "Admin",

@@ -23,11 +23,11 @@ export default function NurseryInventory() {
       try {
         const { data } = await api.get('/api/nursery/inventory');
         if (!cancelled) {
-          const list = data.items ?? data ?? [];
+          const list = data?.items ?? data ?? [];
           setItems(list);
           setStockMap(
             Object.fromEntries(
-              list.map((x) => [x.plantId, String(x.stockQuantity ?? 0)])
+              list.map((x) => [x?.plantId, String(x?.stockQuantity ?? 0)])
             )
           );
           setError('');
@@ -61,6 +61,7 @@ export default function NurseryInventory() {
             : x
         )
       );
+      window.dispatchEvent(new CustomEvent('nursery:inventory-updated'));
       setSuccess('Updated Successfully');
     } catch (e) {
       setError(e.response?.data?.message || e.message || 'Failed to update stock.');

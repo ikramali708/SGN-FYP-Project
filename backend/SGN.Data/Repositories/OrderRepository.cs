@@ -22,6 +22,7 @@ namespace SGN.Data.Repositories
             await _context.Orders
                 .Include(o => o.OrderItems!)
                 .ThenInclude(oi => oi.Plant)
+                .ThenInclude(p => p!.Nursery)
                 .FirstOrDefaultAsync(o => o.OrderId == id);
 
         public async Task<IEnumerable<Order>> GetByUserIdAsync(int userId) =>
@@ -29,6 +30,7 @@ namespace SGN.Data.Repositories
                 .Where(o => o.CustomerId == userId)
                 .Include(o => o.OrderItems!)
                 .ThenInclude(oi => oi.Plant)
+                .ThenInclude(p => p!.Nursery)
                 .ToListAsync();
 
         public async Task<IEnumerable<Order>> GetByNurseryIdAsync(int nurseryId) =>
@@ -36,6 +38,7 @@ namespace SGN.Data.Repositories
                 .Where(o => o.OrderItems!.Any(oi => oi.Plant != null && oi.Plant.NurseryId == nurseryId))
                 .Include(o => o.OrderItems!)
                 .ThenInclude(oi => oi.Plant)
+                .ThenInclude(p => p!.Nursery)
                 .ToListAsync();
 
         public async Task<Order> AddAsync(Order order)

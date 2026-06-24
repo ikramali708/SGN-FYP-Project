@@ -293,7 +293,7 @@ namespace SGN.Data.Migrations
 
                     b.HasIndex("TicketId");
 
-                    b.ToTable("SupportReplies");
+                    b.ToTable("SupportReplies", (string)null);
                 });
 
             modelBuilder.Entity("SGN.Domain.Entities.SupportTicket", b =>
@@ -314,6 +314,9 @@ namespace SGN.Data.Migrations
                     b.Property<int?>("OrderId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ReceiverUserId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -322,6 +325,10 @@ namespace SGN.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("TicketType")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
@@ -329,9 +336,11 @@ namespace SGN.Data.Migrations
 
                     b.HasIndex("OrderId");
 
+                    b.HasIndex("ReceiverUserId");
+
                     b.HasIndex("UserId");
 
-                    b.ToTable("SupportTickets");
+                    b.ToTable("SupportTickets", (string)null);
                 });
 
             modelBuilder.Entity("SGN.Domain.Entities.User", b =>
@@ -385,35 +394,6 @@ namespace SGN.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("SGN.Domain.Entities.SupportReply", b =>
-                {
-                    b.HasOne("SGN.Domain.Entities.SupportTicket", "Ticket")
-                        .WithMany("Replies")
-                        .HasForeignKey("TicketId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Ticket");
-                });
-
-            modelBuilder.Entity("SGN.Domain.Entities.SupportTicket", b =>
-                {
-                    b.HasOne("SGN.Domain.Entities.Order", "Order")
-                        .WithMany()
-                        .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("SGN.Domain.Entities.User", "User")
-                        .WithMany("SupportTickets")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Order");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("SGN.Domain.Entities.Order", b =>
                 {
                     b.HasOne("SGN.Domain.Entities.User", "Customer")
@@ -461,6 +441,35 @@ namespace SGN.Data.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Nursery");
+                });
+
+            modelBuilder.Entity("SGN.Domain.Entities.SupportReply", b =>
+                {
+                    b.HasOne("SGN.Domain.Entities.SupportTicket", "Ticket")
+                        .WithMany("Replies")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Ticket");
+                });
+
+            modelBuilder.Entity("SGN.Domain.Entities.SupportTicket", b =>
+                {
+                    b.HasOne("SGN.Domain.Entities.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SGN.Domain.Entities.User", "User")
+                        .WithMany("SupportTickets")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("SGN.Domain.Entities.Category", b =>

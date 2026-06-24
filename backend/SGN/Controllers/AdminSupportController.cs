@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SGN.Core.Interfaces;
 using SGN.Core.Models;
+using System.Security.Claims;
 
 namespace SGN_Backend.Controllers;
 
@@ -28,6 +29,26 @@ public class AdminSupportController : ControllerBase
     public async Task<IActionResult> GetTickets([FromQuery] string? status)
     {
         var result = await _supportService.GetAllTicketsForAdminAsync(status);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>
+    /// Open a support ticket to a nursery owner (same ticket/reply model as customer support).
+    /// </summary>
+    [HttpPost("create-for-nursery")]
+    [ProducesResponseType(typeof(SupportTicketSummaryDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> CreateForNursery([FromBody] AdminCreateNurserySupportTicketDto dto)
+    {
+        if (!TryGetUserId(out var adminUserId))
+            return Unauthorized(new { message = "Invalid user token." });
+        if (dto is null)
+            return BadRequest(new { message = "Request body is required." });
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+        var result = await _supportService.CreateAdminToNurseryTicketAsync(adminUserId, dto);
         return StatusCode(result.StatusCode, result.Response);
     }
 
@@ -78,5 +99,11 @@ public class AdminSupportController : ControllerBase
             return BadRequest(ModelState);
         var result = await _supportService.ReplyAsAdminAsync(id, dto);
         return StatusCode(result.StatusCode, result.Response);
+    }
+
+    private bool TryGetUserId(out int userId)
+    {
+        var claimValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return int.TryParse(claimValue, out userId);
     }
 }

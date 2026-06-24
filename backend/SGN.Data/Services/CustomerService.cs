@@ -190,7 +190,10 @@ public class CustomerService : ICustomerService
             {
                 PlantId = i.PlantId,
                 Quantity = i.Quantity,
-                PriceAtTime = i.PriceAtTime
+                PriceAtTime = i.PriceAtTime,
+                PlantName = plantsInOrder.FirstOrDefault(p => p.PlantId == i.PlantId)?.PlantName,
+                NurseryName = plantsInOrder.FirstOrDefault(p => p.PlantId == i.PlantId)?.Nursery?.NurseryName,
+                ImageUrl = plantsInOrder.FirstOrDefault(p => p.PlantId == i.PlantId)?.ImageUrl
             }).ToList()
         });
     }
@@ -234,7 +237,10 @@ public class CustomerService : ICustomerService
                 {
                     PlantId = i.PlantId,
                     Quantity = i.Quantity,
-                    PriceAtTime = i.PriceAtTime
+                    PriceAtTime = i.PriceAtTime,
+                    PlantName = i.Plant!.PlantName,
+                    NurseryName = i.Plant!.Nursery!.NurseryName,
+                    ImageUrl = i.Plant!.ImageUrl
                 }).ToList()
         };
     }

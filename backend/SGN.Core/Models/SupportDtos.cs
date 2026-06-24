@@ -15,6 +15,20 @@ public sealed class CreateTicketDto
     public int? OrderId { get; set; }
 }
 
+public sealed class AdminCreateNurserySupportTicketDto
+{
+    [Required]
+    public int NurseryId { get; set; }
+
+    [Required]
+    [MaxLength(250)]
+    public string Subject { get; set; } = null!;
+
+    [Required]
+    [MaxLength(4000)]
+    public string Message { get; set; } = null!;
+}
+
 public sealed class ReplyDto
 {
     [Required]
@@ -33,6 +47,8 @@ public class SupportTicketSummaryDto
 {
     public int Id { get; set; }
     public int UserId { get; set; }
+    public string? TicketType { get; set; }
+    public int? ReceiverUserId { get; set; }
     public string Subject { get; set; } = null!;
     public string Status { get; set; } = null!;
     public int? OrderId { get; set; }
@@ -43,6 +59,8 @@ public sealed class AdminSupportTicketSummaryDto : SupportTicketSummaryDto
 {
     public string? CustomerName { get; set; }
     public string? CustomerEmail { get; set; }
+    public string? SenderAdminName { get; set; }
+    public string? SenderAdminEmail { get; set; }
 }
 
 public sealed class SupportReplyItemDto
@@ -57,6 +75,8 @@ public class SupportTicketDetailDto
 {
     public int Id { get; set; }
     public int UserId { get; set; }
+    public string? TicketType { get; set; }
+    public int? ReceiverUserId { get; set; }
     public string Subject { get; set; } = null!;
     public string Message { get; set; } = null!;
     public int? OrderId { get; set; }
@@ -69,4 +89,7 @@ public sealed class AdminSupportTicketDetailDto : SupportTicketDetailDto
 {
     public string? CustomerName { get; set; }
     public string? CustomerEmail { get; set; }
+    /// <summary>Admin display name when this ticket was opened by an admin to a nursery.</summary>
+    public string? SenderAdminName { get; set; }
+    public string? SenderAdminEmail { get; set; }
 }

@@ -1,10 +1,69 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 const CartContext = createContext(null);
 
+function cartStorageKeyForUser(userId) {
+  if (!userId) return '';
+  return `cart_${userId}`;
+}
+
+function loadCartFromStorage(storageKey) {
+  if (!storageKey) return [];
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return [];
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data)) return [];
+    return data.filter(
+      (line) =>
+        line &&
+        typeof line === 'object' &&
+        line.plantId != null &&
+        Number(line.quantity) >= 1
+    );
+  } catch {
+    return [];
+  }
+}
+
 export function CartProvider({ children }) {
+  const { userId } = useAuth();
+  const cartStorageKey = cartStorageKeyForUser(userId);
+  const isHydratingRef = useRef(false);
   const [items, setItems] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
+
+  useEffect(() => {
+    isHydratingRef.current = true;
+    if (!cartStorageKey) {
+      setItems([]);
+      return;
+    }
+    const nextItems = loadCartFromStorage(cartStorageKey);
+    setItems(nextItems);
+  }, [cartStorageKey]);
+
+  useEffect(() => {
+    if (!cartStorageKey) return;
+    if (isHydratingRef.current) {
+      isHydratingRef.current = false;
+      return;
+    }
+    try {
+      localStorage.setItem(cartStorageKey, JSON.stringify(items));
+    } catch {
+      /* quota / private mode */
+    }
+  }, [items, cartStorageKey]);
 
   const openCart = useCallback(() => setCartOpen(true), []);
   const closeCart = useCallback(() => setCartOpen(false), []);

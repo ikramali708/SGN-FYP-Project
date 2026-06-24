@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../../services/api.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { isTokenExpired, normalizeRole } from '../../auth/token.js';
@@ -7,6 +7,7 @@ import PlantGrid from './PlantGrid.jsx';
 import CustomerHeroCarousel from '../../components/customer/CustomerHeroCarousel.jsx';
 import CustomerHomeHero from '../../components/customer/CustomerHomeHero.jsx';
 import PlantCatalogToolbar from '../../components/customer/PlantCatalogToolbar.jsx';
+import WhatsAppButton from '../../components/common/WhatsAppButton.jsx';
 import {
   filterAndSortPlants,
   topFeaturedByPrice,
@@ -14,6 +15,7 @@ import {
 } from '../../utils/plantCatalog.js';
 
 export default function CustomerHome() {
+  const navigate = useNavigate();
   const { token, role } = useAuth();
   const isCustomer =
     Boolean(token) &&
@@ -61,11 +63,14 @@ export default function CustomerHome() {
       }),
     [plants, category, sort]
   );
+  const limitedPlants = useMemo(() => filtered.slice(0, 8), [filtered]);
 
   return (
     <>
       <CustomerHomeHero />
       <CustomerHeroCarousel />
+      {/* <CustomerHomeHero /> */}
+
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {isCustomer && (
           <section className="shop-slide-up mb-10 rounded-shop border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-5 shadow-shop sm:p-6">
@@ -119,15 +124,27 @@ export default function CustomerHome() {
             />
           )}
           <PlantGrid
-            plants={filtered}
+            plants={limitedPlants}
             loading={loading}
             error={error}
             showAddToCart
             emptyTitle="No plants match your filters"
             emptyDescription="Try another category or sort option, or clear filters to see everything in stock."
           />
+          {!loading && !error && filtered.length > 8 && (
+            <div className="mt-6 text-center">
+              <button
+                type="button"
+                onClick={() => navigate('/customer/plants')}
+                className="mt-6 px-8 py-3 bg-[rgb(46,125,50)] text-white rounded-full shadow-md hover:bg-[rgb(39,104,42)] hover:scale-105 transition"
+              >
+                View More
+              </button>
+            </div>
+          )}
         </section>
       </div>
+      <WhatsAppButton />
     </>
   );
 }

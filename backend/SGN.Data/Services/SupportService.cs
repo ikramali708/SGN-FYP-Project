@@ -41,6 +41,8 @@ public class SupportService : ISupportService
             var ticket = new SupportTicket
             {
                 UserId = userId,
+                TicketType = SupportTicketType.CustomerToAdmin,
+                ReceiverUserId = null,
                 Subject = dto.Subject.Trim(),
                 Message = dto.Message.Trim(),
                 OrderId = dto.OrderId,
@@ -63,12 +65,14 @@ public class SupportService : ISupportService
         try
         {
             var list = await _db.SupportTickets.AsNoTracking()
-                .Where(t => t.UserId == userId)
+                .Where(t => t.UserId == userId && t.ReceiverUserId == null)
                 .OrderByDescending(t => t.CreatedAt)
                 .Select(t => new SupportTicketSummaryDto
                 {
                     Id = t.Id,
                     UserId = t.UserId,
+                    TicketType = t.TicketType,
+                    ReceiverUserId = t.ReceiverUserId,
                     Subject = t.Subject,
                     Status = t.Status,
                     OrderId = t.OrderId,
@@ -92,7 +96,7 @@ public class SupportService : ISupportService
                 .FirstOrDefaultAsync(t => t.Id == ticketId);
             if (ticket == null)
                 return (false, 404, new { message = "Ticket not found." });
-            if (ticket.UserId != userId)
+            if (ticket.UserId != userId || ticket.ReceiverUserId != null)
                 return (false, 404, new { message = "Ticket not found." });
 
             return (true, 200, MapCustomerDetail(ticket));
@@ -111,7 +115,7 @@ public class SupportService : ISupportService
             if (msgErr != null) return (false, 400, new { message = msgErr });
 
             var ticket = await _db.SupportTickets.FirstOrDefaultAsync(t => t.Id == ticketId);
-            if (ticket == null || ticket.UserId != userId)
+            if (ticket == null || ticket.UserId != userId || ticket.ReceiverUserId != null)
                 return (false, 404, new { message = "Ticket not found." });
 
             _db.SupportReplies.Add(new SupportReply
@@ -149,7 +153,9 @@ public class SupportService : ISupportService
                 from t in _db.SupportTickets.AsNoTracking()
                 join u in _db.Users.AsNoTracking() on t.UserId equals u.UserId into userGroup
                 from u in userGroup.DefaultIfEmpty()
-                select new { Ticket = t, User = u };
+                join n in _db.Nurseries.AsNoTracking() on t.ReceiverUserId equals n.NurseryId into nurseryGroup
+                from n in nurseryGroup.DefaultIfEmpty()
+                select new { Ticket = t, User = u, Nursery = n };
 
             if (normalized != null)
                 query = query.Where(x => x.Ticket.Status == normalized);
@@ -160,12 +166,24 @@ public class SupportService : ISupportService
                 {
                     Id = x.Ticket.Id,
                     UserId = x.Ticket.UserId,
+                    TicketType = x.Ticket.TicketType,
+                    ReceiverUserId = x.Ticket.ReceiverUserId,
                     Subject = x.Ticket.Subject,
                     Status = x.Ticket.Status,
                     OrderId = x.Ticket.OrderId,
                     CreatedAt = x.Ticket.CreatedAt,
-                    CustomerName = x.User != null ? x.User.Name : null,
-                    CustomerEmail = x.User != null ? x.User.Email : null
+                    CustomerName = x.Ticket.TicketType == SupportTicketType.AdminToNurseryOwner
+                        ? (x.Nursery != null ? x.Nursery.NurseryName : null)
+                        : (x.User != null ? x.User.Name : null),
+                    CustomerEmail = x.Ticket.TicketType == SupportTicketType.AdminToNurseryOwner
+                        ? (x.Nursery != null ? x.Nursery.Email : null)
+                        : (x.User != null ? x.User.Email : null),
+                    SenderAdminName = x.Ticket.TicketType == SupportTicketType.AdminToNurseryOwner
+                        ? (x.User != null ? x.User.Name : null)
+                        : null,
+                    SenderAdminEmail = x.Ticket.TicketType == SupportTicketType.AdminToNurseryOwner
+                        ? (x.User != null ? x.User.Email : null)
+                        : null
                 })
                 .ToListAsync();
 
@@ -246,6 +264,127 @@ public class SupportService : ISupportService
         }
     }
 
+    public async Task<(bool Success, int StatusCode, object Response)> CreateAdminToNurseryTicketAsync(int adminUserId, AdminCreateNurserySupportTicketDto dto)
+    {
+        try
+        {
+            var validation = ValidateText(dto.Subject, "Subject", maxLen: 250);
+            if (validation != null) return (false, 400, new { message = validation });
+            validation = ValidateText(dto.Message, "Message", maxLen: 4000);
+            if (validation != null) return (false, 400, new { message = validation });
+
+            var nursery = await _db.Nurseries.AsNoTracking()
+                .FirstOrDefaultAsync(n => n.NurseryId == dto.NurseryId);
+            if (nursery == null)
+                return (false, 404, new { message = "Nursery not found." });
+
+            var adminExists = await _db.Users.AsNoTracking()
+                .AnyAsync(u => u.UserId == adminUserId);
+            if (!adminExists)
+                return (false, 401, new { message = "Invalid admin account." });
+
+            var ticket = new SupportTicket
+            {
+                UserId = adminUserId,
+                ReceiverUserId = nursery.NurseryId,
+                TicketType = SupportTicketType.AdminToNurseryOwner,
+                Subject = dto.Subject.Trim(),
+                Message = dto.Message.Trim(),
+                OrderId = null,
+                Status = "Open",
+                CreatedAt = DateTime.Now
+            };
+            _db.SupportTickets.Add(ticket);
+            await _db.SaveChangesAsync();
+
+            return (true, 200, MapSummary(ticket));
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex, nameof(CreateAdminToNurseryTicketAsync));
+        }
+    }
+
+    public async Task<(bool Success, int StatusCode, object Response)> GetNurserySupportTicketsAsync(int nurseryId)
+    {
+        try
+        {
+            var list = await _db.SupportTickets.AsNoTracking()
+                .Where(t =>
+                    t.ReceiverUserId == nurseryId &&
+                    t.TicketType == SupportTicketType.AdminToNurseryOwner)
+                .OrderByDescending(t => t.CreatedAt)
+                .Select(t => new SupportTicketSummaryDto
+                {
+                    Id = t.Id,
+                    UserId = t.UserId,
+                    TicketType = t.TicketType,
+                    ReceiverUserId = t.ReceiverUserId,
+                    Subject = t.Subject,
+                    Status = t.Status,
+                    OrderId = t.OrderId,
+                    CreatedAt = t.CreatedAt
+                })
+                .ToListAsync();
+            return (true, 200, list);
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex, nameof(GetNurserySupportTicketsAsync));
+        }
+    }
+
+    public async Task<(bool Success, int StatusCode, object Response)> GetNurseryTicketByIdAsync(int nurseryId, int ticketId)
+    {
+        try
+        {
+            var ticket = await _db.SupportTickets.AsNoTracking()
+                .Include(t => t.Replies)
+                .FirstOrDefaultAsync(t => t.Id == ticketId);
+            if (ticket == null
+                || ticket.ReceiverUserId != nurseryId
+                || !string.Equals(ticket.TicketType, SupportTicketType.AdminToNurseryOwner, StringComparison.OrdinalIgnoreCase))
+                return (false, 404, new { message = "Ticket not found." });
+
+            return (true, 200, MapCustomerDetail(ticket));
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex, nameof(GetNurseryTicketByIdAsync));
+        }
+    }
+
+    public async Task<(bool Success, int StatusCode, object Response)> ReplyAsNurseryOwnerAsync(int nurseryId, int ticketId, ReplyDto dto)
+    {
+        try
+        {
+            var msgErr = ValidateText(dto.Message, "Message", maxLen: 4000);
+            if (msgErr != null) return (false, 400, new { message = msgErr });
+
+            var ticket = await _db.SupportTickets.FirstOrDefaultAsync(t => t.Id == ticketId);
+            if (ticket == null
+                || ticket.ReceiverUserId != nurseryId
+                || !string.Equals(ticket.TicketType, SupportTicketType.AdminToNurseryOwner, StringComparison.OrdinalIgnoreCase))
+                return (false, 404, new { message = "Ticket not found." });
+
+            _db.SupportReplies.Add(new SupportReply
+            {
+                TicketId = ticket.Id,
+                SenderRole = "NurseryOwner",
+                Message = dto.Message.Trim(),
+                CreatedAt = DateTime.Now
+            });
+            await _db.SaveChangesAsync();
+
+            var refreshed = await LoadTicketWithRepliesAsync(ticket.Id);
+            return (true, 200, MapCustomerDetail(refreshed!));
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex, nameof(ReplyAsNurseryOwnerAsync));
+        }
+    }
+
     private (bool Success, int StatusCode, object Response) HandleException(Exception ex, string operation)
     {
         _logger.LogError(ex, "SupportService.{Operation} failed: {Message}", operation, ex.Message);
@@ -289,17 +428,29 @@ public class SupportService : ISupportService
             .FirstOrDefaultAsync(t => t.Id == ticketId);
         if (ticket == null) return null;
 
+        var isAdminToNursery = string.Equals(ticket.TicketType, SupportTicketType.AdminToNurseryOwner, StringComparison.OrdinalIgnoreCase);
+        Nursery? nursery = null;
+        if (isAdminToNursery && ticket.ReceiverUserId is int receiverId)
+        {
+            nursery = await _db.Nurseries.AsNoTracking()
+                .FirstOrDefaultAsync(n => n.NurseryId == receiverId);
+        }
+
         return new AdminSupportTicketDetailDto
         {
             Id = ticket.Id,
             UserId = ticket.UserId,
+            TicketType = ticket.TicketType,
+            ReceiverUserId = ticket.ReceiverUserId,
             Subject = ticket.Subject,
             Message = ticket.Message,
             OrderId = ticket.OrderId,
             Status = ticket.Status,
             CreatedAt = ticket.CreatedAt,
-            CustomerName = ticket.User?.Name,
-            CustomerEmail = ticket.User?.Email,
+            CustomerName = isAdminToNursery ? nursery?.NurseryName : ticket.User?.Name,
+            CustomerEmail = isAdminToNursery ? nursery?.Email : ticket.User?.Email,
+            SenderAdminName = isAdminToNursery ? ticket.User?.Name : null,
+            SenderAdminEmail = isAdminToNursery ? ticket.User?.Email : null,
             Replies = MapReplies(ticket.Replies)
         };
     }
@@ -310,6 +461,8 @@ public class SupportService : ISupportService
         {
             Id = ticket.Id,
             UserId = ticket.UserId,
+            TicketType = ticket.TicketType,
+            ReceiverUserId = ticket.ReceiverUserId,
             Subject = ticket.Subject,
             Message = ticket.Message,
             OrderId = ticket.OrderId,
@@ -339,6 +492,8 @@ public class SupportService : ISupportService
         {
             Id = t.Id,
             UserId = t.UserId,
+            TicketType = t.TicketType,
+            ReceiverUserId = t.ReceiverUserId,
             Subject = t.Subject,
             Status = t.Status,
             OrderId = t.OrderId,

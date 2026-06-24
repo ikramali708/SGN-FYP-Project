@@ -1,6 +1,7 @@
 import logging
 from contextlib import asynccontextmanager
 from io import BytesIO
+import json
 from pathlib import Path
 
 import numpy as np
@@ -54,19 +55,51 @@ PLANT_VILLAGE_LABELS = [
     "Tomato___healthy",
 ]
 
-MODEL_PATH = Path(__file__).resolve().parent / "model.h5"
+IMG_SIZE = 224
+LOW_CONFIDENCE_THRESHOLD = 0.60
+_BASE = Path(__file__).resolve().parent
+_MODEL_PRIMARY = _BASE / "plant_disease_efficientnet.h5"
+_MODEL_FALLBACK = _BASE / "model.h5"
+MODEL_PATH = _MODEL_PRIMARY if _MODEL_PRIMARY.is_file() else _MODEL_FALLBACK
+CLASS_INDICES_PATH = Path(__file__).resolve().parent / "class_indices.json"
 model = None
+CLASS_NAMES = PLANT_VILLAGE_LABELS
+
+
+def load_class_names():
+    if not CLASS_INDICES_PATH.is_file():
+        logger.warning("class_indices.json not found, using default labels list.")
+        return PLANT_VILLAGE_LABELS
+    try:
+        with CLASS_INDICES_PATH.open("r", encoding="utf-8") as f:
+            raw_mapping = json.load(f)
+        if not isinstance(raw_mapping, dict):
+            raise ValueError("class_indices.json must contain a JSON object.")
+
+        # Expected format from Keras generator: {"class_name": index, ...}
+        if all(isinstance(value, int) for value in raw_mapping.values()):
+            return [name for name, _ in sorted(raw_mapping.items(), key=lambda item: item[1])]
+
+        # Alternate format: {"0": "class_name", ...}
+        index_to_name = {}
+        for key, value in raw_mapping.items():
+            index_to_name[int(key)] = str(value)
+        return [name for _, name in sorted(index_to_name.items(), key=lambda item: item[0])]
+    except Exception:
+        logger.exception("Failed to load class indices from %s", CLASS_INDICES_PATH)
+        return PLANT_VILLAGE_LABELS
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global model
+    global model, CLASS_NAMES
     if not MODEL_PATH.is_file():
         msg = f"Model file not found: {MODEL_PATH}"
         logger.error(msg)
         raise RuntimeError(msg)
     try:
         model = tf.keras.models.load_model(MODEL_PATH)
+        CLASS_NAMES = load_class_names()
         logger.info("Loaded Keras model from %s", MODEL_PATH)
     except Exception:
         logger.exception("Failed to load Keras model from %s", MODEL_PATH)
@@ -91,18 +124,21 @@ async def predict(file: UploadFile = File(...)):
     raw = await file.read()
     image = Image.open(BytesIO(raw))
     image = image.convert("RGB")
-    image = image.resize((128, 128))
+    image = image.resize((IMG_SIZE, IMG_SIZE))
     arr = np.asarray(image, dtype=np.float32) / 255.0
     batch = np.expand_dims(arr, axis=0)
     predictions = model.predict(batch, verbose=0)
     class_id = int(np.argmax(predictions[0]))
     confidence = float(np.max(predictions[0]))
-    if 0 <= class_id < len(PLANT_VILLAGE_LABELS):
-        disease_name = PLANT_VILLAGE_LABELS[class_id]
+    if 0 <= class_id < len(CLASS_NAMES):
+        disease_name = CLASS_NAMES[class_id]
     else:
         disease_name = "Unknown"
-    return {
+    response = {
         "disease_name": disease_name,
         "class_id": class_id,
         "confidence": confidence,
     }
+    if confidence < LOW_CONFIDENCE_THRESHOLD:
+        response["low_confidence"] = True
+    return response

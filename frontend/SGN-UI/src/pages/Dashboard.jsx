@@ -19,8 +19,8 @@ export default function Dashboard() {
         if (!cancelled) {
           setError(
             e.response?.data?.message ||
-              e.message ||
-              'Could not load dashboard stats.'
+            e.message ||
+            'Could not load dashboard stats.'
           );
         }
       } finally {

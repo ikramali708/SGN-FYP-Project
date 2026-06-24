@@ -9,7 +9,7 @@ namespace SGN_Backend.Controllers;
 
 [Route("api/plant-disease")]
 [ApiController]
-[Authorize(Roles = "Customer")]
+[Authorize(Roles = "Customer,NurseryOwner")]
 [ApiExplorerSettings(GroupName = "CUSTOMER")]
 [Tags("Customer plant disease")]
 public class PlantDiseaseController : ControllerBase

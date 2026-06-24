@@ -58,6 +58,9 @@ public class NurseryDbContext : DbContext
         modelBuilder.Entity<SupportTicket>(e =>
         {
             e.ToTable("SupportTickets");
+            e.Property(t => t.TicketType).HasMaxLength(64);
+            e.Property(t => t.ReceiverUserId).IsRequired(false);
+            e.HasIndex(t => t.ReceiverUserId);
             e.HasOne(t => t.User)
                 .WithMany(u => u.SupportTickets)
                 .HasForeignKey(t => t.UserId)

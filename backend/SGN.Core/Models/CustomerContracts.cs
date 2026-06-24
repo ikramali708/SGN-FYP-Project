@@ -72,6 +72,9 @@ public sealed class CustomerOrderItemResponseDto
     public int PlantId { get; set; }
     public int Quantity { get; set; }
     public decimal PriceAtTime { get; set; }
+    public string? PlantName { get; set; }
+    public string? NurseryName { get; set; }
+    public string? ImageUrl { get; set; }
 }
 
 public sealed class CustomerOrderResponseDto

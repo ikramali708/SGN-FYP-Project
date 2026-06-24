@@ -114,6 +114,7 @@ export default function CustomerPlantDetail() {
   }
 
   function handleAddToCart() {
+    if (busy) return;
     if (stock < 1) {
       toast.error('This plant is out of stock.');
       return;
@@ -122,7 +123,7 @@ export default function CustomerPlantDetail() {
     setBusy(true);
     try {
       addToCart(plant, clampQty(qty));
-      toast.success(`“${name}” added to your cart`);
+      toast.success('Plant added to cart');
       openCart();
     } finally {
       setBusy(false);
@@ -130,6 +131,7 @@ export default function CustomerPlantDetail() {
   }
 
   function handleOrderNow() {
+    if (busy) return;
     if (stock < 1) {
       toast.error('This plant is out of stock.');
       return;
@@ -223,8 +225,9 @@ export default function CustomerPlantDetail() {
             <button
               type="button"
               onClick={handleAddToCart}
-              disabled={!inStock || busy}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-shop border-2 border-brand bg-white px-6 py-3 font-semibold text-brand transition-all duration-300 ease-out hover:bg-brand-surface disabled:opacity-50"
+              className={`inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-shop border-2 border-brand bg-white px-6 py-3 font-semibold text-brand transition-all duration-300 ease-out hover:bg-brand-surface ${
+                busy ? 'pointer-events-none opacity-60' : ''
+              }`}
             >
               {busy && <Spinner className="!h-5 !w-5 border-2 border-brand border-t-transparent" />}
               Add to cart
@@ -232,8 +235,9 @@ export default function CustomerPlantDetail() {
             <button
               type="button"
               onClick={handleOrderNow}
-              disabled={!inStock || busy}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-shop bg-brand px-6 py-3 font-semibold text-white shadow-shop transition-all duration-300 ease-out hover:bg-brand-light disabled:opacity-50"
+              className={`inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-shop bg-brand px-6 py-3 font-semibold text-white shadow-shop transition-all duration-300 ease-out hover:bg-brand-light ${
+                busy ? 'pointer-events-none opacity-60' : ''
+              }`}
             >
               {busy && <Spinner className="!h-5 !w-5 border-2 border-white border-t-transparent" />}
               Order now

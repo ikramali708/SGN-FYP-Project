@@ -20,12 +20,13 @@ function PlantCard({ plant, showAddToCart }) {
   const name = plantName(plant);
   const price = plantPrice(plant);
   const img = plant.imageUrl ?? plant.ImageUrl;
-  const stock = plant.stockQuantity ?? plant.StockQuantity ?? 0;
 
   function handleAddToCart(e) {
     e.preventDefault();
     e.stopPropagation();
-    if (stock < 1) {
+    console.log('Plant:', plant);
+    const rawStock = plant.stockQuantity ?? plant.StockQuantity;
+    if (rawStock != null && Number(rawStock) < 1) {
       toast.error('This plant is out of stock.');
       return;
     }
@@ -34,7 +35,7 @@ function PlantCard({ plant, showAddToCart }) {
       return;
     }
     addToCart(plant, 1);
-    toast.success(`“${name}” added to cart`);
+    toast.success('Plant added to cart');
     openCart();
   }
 
@@ -71,8 +72,8 @@ function PlantCard({ plant, showAddToCart }) {
             <button
               type="button"
               onClick={handleAddToCart}
-              disabled={stock < 1}
-              className="inline-flex justify-center rounded-shop bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-shop transition-all duration-300 ease-out hover:bg-brand-light disabled:cursor-not-allowed disabled:opacity-50"
+              aria-label={`Add ${name} to cart`}
+              className="inline-flex cursor-pointer justify-center rounded-shop bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-shop transition-all duration-300 ease-out hover:bg-brand-light"
             >
               Add to cart
             </button>

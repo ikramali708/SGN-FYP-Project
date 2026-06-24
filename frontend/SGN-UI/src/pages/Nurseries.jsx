@@ -10,6 +10,8 @@ const columns = [
   { key: 'plants', label: 'Total plants' },
   { key: 'status', label: 'Status' },
   { key: 'actions', label: 'Actions' },
+
+
 ];
 
 export default function Nurseries() {
@@ -19,6 +21,10 @@ export default function Nurseries() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [contactNursery, setContactNursery] = useState(null);
+  const [contactSubject, setContactSubject] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [contactSubmitting, setContactSubmitting] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -63,6 +69,41 @@ export default function Nurseries() {
       alert(e.response?.data || e.message || 'Reject failed');
     } finally {
       setBusyId(null);
+    }
+  }
+
+  function openContact(n) {
+    setContactNursery(n);
+    setContactSubject('');
+    setContactMessage('');
+  }
+
+  async function submitContact(e) {
+    e.preventDefault();
+    if (!contactNursery) return;
+    const subject = contactSubject.trim();
+    const message = contactMessage.trim();
+    if (!subject || !message) return;
+    setContactSubmitting(true);
+    try {
+      await api.post('/api/admin/support/create-for-nursery', {
+        nurseryId: contactNursery.nurseryId,
+        subject,
+        message,
+      });
+      window.alert('Support ticket created. The nursery owner will see it under Support.');
+      setContactNursery(null);
+      setContactSubject('');
+      setContactMessage('');
+    } catch (err) {
+      alert(
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        'Could not send message.'
+      );
+    } finally {
+      setContactSubmitting(false);
     }
   }
 
@@ -120,6 +161,7 @@ export default function Nurseries() {
             <tr key={n.nurseryId} className="hover:bg-slate-50">
               <td className="px-4 py-3 font-medium">{n.nurseryName}</td>
               <td className="px-4 py-3">{n.ownerName}</td>
+
               <td className="px-4 py-3">{n.address || n.city || '—'}</td>
               <td className="px-4 py-3">{n.totalPlants ?? 0}</td>
               <td className="px-4 py-3">
@@ -152,6 +194,14 @@ export default function Nurseries() {
                   )}
                   <button
                     type="button"
+                    disabled={busyId === n.nurseryId}
+                    className="rounded bg-primary px-2 py-1 text-xs font-semibold text-white disabled:opacity-50"
+                    onClick={() => openContact(n)}
+                  >
+                    Contact nursery
+                  </button>
+                  <button
+                    type="button"
                     aria-label={`Delete nursery ${n.nurseryId}`}
                     title="Delete nursery"
                     disabled={busyId === n.nurseryId}
@@ -173,6 +223,76 @@ export default function Nurseries() {
           ))}
         </Table>
       )}
+      {contactNursery ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="contact-nursery-title"
+          onClick={() => {
+            if (!contactSubmitting) setContactNursery(null);
+          }}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-primary/20 bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2
+              id="contact-nursery-title"
+              className="text-lg font-bold text-primary"
+            >
+              Contact nursery
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              {contactNursery.nurseryName} — ticket will appear in the nursery
+              owner&apos;s support inbox.
+            </p>
+            <form className="mt-4 space-y-4" onSubmit={submitContact}>
+              <div>
+                <label className="block text-sm font-medium text-slate-700">
+                  Subject
+                </label>
+                <input
+                  className="mt-1 w-full rounded-lg border-2 border-primary/25 px-3 py-2 outline-none focus:border-primary"
+                  value={contactSubject}
+                  onChange={(e) => setContactSubject(e.target.value)}
+                  maxLength={250}
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700">
+                  Message
+                </label>
+                <textarea
+                  className="mt-1 min-h-[140px] w-full rounded-lg border-2 border-primary/25 px-3 py-2 outline-none focus:border-primary"
+                  value={contactMessage}
+                  onChange={(e) => setContactMessage(e.target.value)}
+                  maxLength={4000}
+                  required
+                />
+              </div>
+              <div className="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  onClick={() => setContactNursery(null)}
+                  disabled={contactSubmitting}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={contactSubmitting}
+                  className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                >
+                  {contactSubmitting ? 'Sending…' : 'Send'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

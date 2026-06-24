@@ -16,6 +16,7 @@ public sealed class AdminTagOrderDocumentFilter : IDocumentFilter
         string[] ordered =
         [
             "Admin Auth",
+            "Admin Account",
             "Admin Dashboard",
             "Admin Users",
             "Admin Nurseries",
