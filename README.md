@@ -1,4 +1,4 @@
-# SGN Project - Run in VS Code (Without Cursor)
+# SGN Project - Run in VS Code 
 
 This guide explains how to run the full SGN project manually in VS Code.
 
