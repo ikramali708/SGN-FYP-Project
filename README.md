@@ -151,7 +151,7 @@ npm install
 
 ## Expected Result
 
-When all three services are running, the project should work in VS Code exactly like Cursor, including:
+When all three services are running, the project should work efficiently including:
 
 - Authentication
 - Cart
